@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Tin Lớp VB2 NNA - KHÓA 1H</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Roboto', Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #edf2f7; /* Nền ghi xám rất nhẹ */
+            color: #2d3748;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- THANH TIÊU ĐỀ TRÊN CÙNG (MÀU CHỦ ĐẠO MỚI) --- */
+        .header-top {
+            background-color: #1a365d; /* Xanh Navy đậm chuyên nghiệp */
+            padding: 18px 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            text-transform: uppercase;
+            font-size: 20px;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+        
+        .class-info { font-size: 14px; opacity: 0.8; }
+
+        /* --- BỐ CỤC CHÍNH DASHBOARD --- */
+        .dashboard-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* --- 1. THANH MENU BÊN TRÁI --- */
+        .sidebar-left {
+            width: 270px;
+            background-color: #ffffff; /* Menu nền trắng sạch sẽ */
+            display: flex;
+            flex-direction: column;
+            padding: 25px 0;
+            flex-shrink: 0;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .sidebar-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #718096;
+            padding: 0 25px;
+            margin-bottom: 12px;
+            letter-spacing: 1.5px;
+            font-weight: bold;
+        }
+
+        .menu-item {
+            padding: 14px 25px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            color: #4a5568;
+            font-size: 15px;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background-color: #e6fffa; /* Màu xanh ngọc rất nhẹ khi hover */
+            color: #319795;
+        }
+
+        /* Màu nền khi menu được chọn */
+        .menu-item.active {
+            background-color: #e6fffa;
+            color: #319795;
+            font-weight: 600;
+        }
+        
+        /* Vạch màu bên trái khi active */
+        .menu-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            background-color: #319795;
+            border-radius: 0 3px 3px 0;
+        }
+
+        /* --- 2. KHU VỰC NỘI DUNG CHÍNH Ở GIỮA --- */
+        .main-content {
+            flex: 1;
+            background-color: #ffffff;
+            padding: 35px;
+            overflow-y: auto;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .content-panel {
+            display: none;
+        }
+
+        .content-panel.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .content-header {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1a365d;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .welcome-text { font-size: 16px; line-height: 1.6; color: #4a5568; margin-bottom: 30px; }
+
+        /* --- STYLE MỚI CHO Ô THÔNG BÁO Ở TRANG CHỦ (CÓ THỂ CUỘN) --- */
+        .notice-board {
+            background-color: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .notice-header {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c7a7b;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notice-list-container {
+            max-height: 300px; /* CHIỀU CAO TỐI ĐA CỦA Ô THÔNG BÁO */
+            overflow-y: auto; /* TỰ ĐỘNG HIỆN THANH CUỘN KHI DÀI */
+            padding-right: 10px; /* Chừa chỗ cho thanh cuộn */
+        }
+        
+        /* Tùy chỉnh thanh cuộn cho đẹp hơn */
+        .notice-list-container::-webkit-scrollbar { width: 6px; }
+        .notice-list-container::-webkit-scrollbar-track { background: #edf2f5; border-radius: 3px; }
+        .notice-list-container::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 3px; }
+        .notice-list-container::-webkit-scrollbar-thumb:hover { background: #a0aec0; }
+
+        .notice-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid #cbd5e0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        
+        .notice-item.important { border-left-color: #e53e3e; } /* Thông báo quan trọng màu đỏ */
+        
+        .notice-date { font-size: 12px; color: #718096; margin-bottom: 5px; font-weight: 500; }
+        .notice-title { font-size: 15px; font-weight: 600; color: #2d3748; }
+
+        /* --- 3. CỘT TIỆN ÍCH BÊN PHẢI --- */
+        .sidebar-right {
+            width: 330px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            flex-shrink: 0;
+            background-color: #f7fafc;
+            overflow-y: auto;
+        }
+
+        .widget-box {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            border: 1px solid #e2e8f0;
+        }
+
+        .widget-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #718096;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Kiểu dáng các nút Link */
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            color: #2c7a7b;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            background-color: #e6fffa;
+            padding: 15px 20px;
+            border-radius: 8px;
+            width: 100%;
+            margin-bottom: 15px;
+            transition: background 0.2s;
+            border: 1px solid #b2f5ea;
+        }
+        .btn-link:hover { background-color: #b2f5ea; text-decoration: none; }
+        
+        .icon-tag {
+            display: inline-block;
+            width: 45px;
+            text-align: center;
+            font-weight: 800;
+            color: white;
+            padding: 4px 0;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-right: 15px;
+        }
+        .icon-web { background: #3182ce; }
+        .icon-pdf { background: #e53e3e; }
+        .icon-folder { background: #718096; }
+        .icon-excel { background: #38a169; }
+
+        .note-text { font-size: 14px; color: #718096; margin-top: -8px; margin-bottom: 20px; margin-left: 60px; font-style: italic; }
+
+        /* Kiểu dáng đồng hồ */
+        #clock { font-size: 32px; font-weight: 700; color: #1a365d; text-align: center; font-family: monospace; letter-spacing: -1px; }
+        #date-string { text-align: center; font-size: 14px; color: #4a5568; margin-top: 5px; }
+
+        /* --- STYLE DEADLINE MỚI (NỔI BẬT) --- */
+        .deadline-list { list-style: none; }
+        .deadline-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .deadline-item:last-child { border-bottom: none; }
+        
+        /* Ô ngày tháng nổi bật */
+        .dl-date-box {
+            background-color: #fff5f5;
+            color: #c53030;
+            border: 1px solid #feb2b2;
+            padding: 5px;
+            border-radius: 6px;
+            text-align: center;
+            min-width: 50px;
+            flex-shrink: 0;
+        }
+        .dl-day { font-size: 20px; font-weight: 700; line-height: 1; }
+        .dl-month { font-size: 11px; font-weight: 600; text-transform: uppercase; margin-top: 2px; }
+        
+        .dl-content { flex: 1; padding-top: 2px; }
+        .dl-text { font-size: 14px; font-weight: 600; color: #2d3748; line-height: 1.4; }
+        .dl-desc { font-size: 12px; color: #718096; margin-top: 2px; }
+
+    </style>
+</head>
+<body>
+
+<div class="header-top">
+    <h2 class="header-title">Hệ Thống Thông Tin Lớp</h2>
+    <div class="class-info">VB2 Ngôn Ngữ Anh • Khóa 1H</div>
+</div>
+
+<div class="dashboard-container">
+    
+    <div class="sidebar-left">
+        <div class="sidebar-label">Dữ liệu & Tài liệu</div>
+        
+        <div class="menu-item active" data-target="home">🏠 &nbsp;Trang chủ</div>
+        <div class="menu-item" data-target="muc1">🔗 &nbsp;Trang xem điểm Portal</div>
+        <div class="menu-item" data-target="muc2">📅 &nbsp;Lịch học Học kỳ 1</div>
+        <div class="menu-item" data-target="muc3">📅 &nbsp;Lịch học Học kỳ 2</div>
+        <div class="menu-item" data-target="muc4">📂 &nbsp;Thư mục tài liệu HK1</div>
+        <div class="menu-item" data-target="muc5">📂 &nbsp;Thư mục tài liệu HK2</div>
+        <div class="menu-item" data-target="muc6">📊 &nbsp;Danh sách lớp</div>
+        <div class="menu-item" data-target="muc7">💰 &nbsp;Quỹ lớp</div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <div class="content-panel active" id="content-home">
+            <div class="content-header">Mến chào chị Hồng Nhung!</div>
+            <p class="welcome-text">Đây là không gian tổng hợp mọi thông tin và tài liệu cần thiết dành riêng cho các thành viên lớp VB2 Ngôn Ngữ Anh - Khóa 1H. Chị hãy sử dụng menu bên trái để truy cập nhanh các mục.</p>
+            
+            <div class="notice-board">
+                <div class="notice-header">📢 Thông báo & Tin tức mới nhất</div>
+                
+                <div class="notice-list-container">
+                    
+                    <div class="notice-item important">
+                        <div class="notice-date">18/06/2026</div>
+                        <div class="notice-title">Lưu ý cập nhật lại các mốc Deadline nộp bài giữa kỳ mới nhất ở cột bên phải.</div>
+                    </div>
+                    
+                    <div class="notice-item">
+                        <div class="notice-date">15/06/2026</div>
+                        <div class="notice-title">Đã cập nhật Slide bài giảng môn Nghe nói 3 (Bài 5-8) vào Thư mục tài liệu HK2.</div>
+                    </div>
+                    
+                    <div class="notice-item">
+                        <div class="notice-date">10/06/2026</div>
+                        <div class="notice-title">Nhắc nhở đóng tiền quỹ lớp học kỳ 2 (Hạn chót 10/07). Xem chi tiết tại mục Quỹ lớp.</div>
+                    </div>
+
+                    <div class="notice-item">
+                        <div class="notice-date">01/06/2026</div>
+                        <div class="notice-title">Thông báo về việc nghỉ học môn Triết học ngày 05/06 (sẽ học bù sau).</div>
+                    </div>
+                     <div class="notice-item">
+                        <div class="notice-date">25/05/2026</div>
+                        <div class="notice-title">Lịch thi kết thúc học kỳ 1 dự kiến đã được đăng tải, mọi người vào xem điểm Portal để đối chiếu.</div>
+                    </div>
+                    
+                </div> </div>
+        </div>
+
+        <div class="content-panel" id="content-muc1">
+            <div class="content-header">1. Trang xem điểm Portal</div>
+            <a href="https://portal.mku.edu.vn/login" target="_blank" class="btn-link">
+                <span class="icon-tag icon-web">WEB</span> Mở trang Portal điện tử của Trường
+            </a>
+            <p class="note-text">Lưu ý: Đăng nhập lần đầu bằng MSSV cho cả tên đăng nhập và mật khẩu.</p>
+        </div>
+
+        <div class="content-panel" id="content-muc2">
+            <div class="content-header">2. Lịch học Học kỳ 1</div>
+            <a href="#" target="_blank" class="btn-link">
+                <span class="icon-tag icon-pdf">PDF</span> Tải file: HK1 1H (VLVH - bổ sung).pdf
+            </a>
+        </div>
+
+        <div class="content-panel" id="content-muc3">
+            <div class="content-header">3. Lịch học Học kỳ 2</div>
+            <a href="#" target="_blank" class="btn-link">
+                <span class="icon-tag icon-pdf">PDF</span> Tải file: Lịch học HK2 14H (1H VLVH).pdf
+            </a>
+        </div>
+
+        <div class="content-panel" id="content-muc4">
+            <div class="content-header">4. Thư mục tài liệu Học kỳ 1</div>
+            <a href="#" target="_blank" class="btn-link">
+                <span class="icon-tag icon-folder">FOLD</span> Truy cập Thư mục: Học Kỳ 1 (14H VB2 NNA)
+            </a>
+            <p class="note-text">Thư mục chứa giáo trình, slide bài giảng và tài liệu ôn thi.</p>
+        </div>
+
+        <div class="content-panel" id="content-muc5">
+            <div class="content-header">5. Thư mục tài liệu Học kỳ 2</div>
+            <a href="#" target="_blank" class="btn-link">
+                <span class="icon-tag icon-folder">FOLD</span> Truy cập Thư mục: Học Kỳ 2 (14H VB2 NNA)
+            </a>
+        </div>
+
+        <div class="content-panel" id="content-muc6">
+            <div class="content-header">6. Danh sách lớp</div>
+            <a href="#" target="_blank" class="btn-link">
+                <span class="icon-tag icon-excel">XLSX</span> Tải file: Danh sách lớp & MSSV.xlsx
+            </a>
+        </div>
+
+        <div class="content-panel" id="content-muc7">
+            <div class="content-header">7. Quỹ lớp</div>
+            <a href="#" target="_blank" class="btn-link">
+                <span class="icon-tag icon-folder">FOLD</span> Xem bảng công khai: THU - CHI QUỸ LỚP
+            </a>
+        </div>
+
+    </div>
+
+    <div class="sidebar-right">
+        
+        <div class="widget-box">
+            <div class="widget-title">🕒 Giờ Hệ Thống</div>
+            <div id="clock">00:00:00</div>
+            <div id="date-string">...</div>
+        </div>
+
+        <div class="widget-box">
+            <div class="widget-title">🔔 Hạn Deadline Sắp Tới</div>
+            <ul class="deadline-list">
+                
+                <li class="deadline-item">
+                    <div class="dl-date-box">
+                        <div class="dl-day">04</div>
+                        <div class="dl-month">Tháng 7</div>
+                    </div>
+                    <div class="dl-content">
+                        <div class="dl-text">Nộp bài giữa kỳ môn Nghe nói 3</div>
+                        <div class="dl-desc">Hình thức: File ghi âm / Video</div>
+                    </div>
+                </li>
+                
+                <li class="deadline-item">
+                    <div class="dl-date-box">
+                        <div class="dl-day">25</div>
+                        <div class="dl-month">Tháng 7</div>
+                    </div>
+                    <div class="dl-content">
+                        <div class="dl-text">Nộp bài giữa kì tiếng Trung 2</div>
+                        <div class="dl-desc">Nộp bài viết tay dạng PDF</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // 1. Logic chuyển đổi nội dung
+    const menuItems = document.querySelectorAll('.menu-item');
+    const contentPanels = document.querySelectorAll('.content-panel');
+    
+    menuItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const targetId = item.getAttribute('data-target');
+            
+            menuItems.forEach(i => i.classList.remove('active'));
+            contentPanels.forEach(p => p.classList.remove('active'));
+            
+            item.classList.add('active');
+            document.getElementById('content-' + targetId).classList.add('active');
+        });
+    });
+
+    // 2. Logic chạy đồng hồ
+    function updateClock() {
+        const now = new Date();
+        let hours = now.getHours().toString().padStart(2, '0');
+        let minutes = now.getMinutes().toString().padStart(2, '0');
+        let seconds = now.getSeconds().toString().padStart(2, '0');
+        document.getElementById('clock').innerText = `${hours}:${minutes}:${seconds}`;
+        
+        const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+        document.getElementById('date-string').innerText = `${days[now.getDay()]}, ${now.getDate().toString().padStart(2, '0')}/${(now.getMonth() + 1).toString().padStart(2, '0')}/${now.getFullYear()}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
